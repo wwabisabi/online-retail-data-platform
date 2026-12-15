@@ -1,0 +1,14 @@
+pandas
+numpy
+openpyxl
+polars
+pyarrow
+matplotlib
+seaborn
+jupyterlab
+ipykernel
+python-dotenv
+pyyaml
+pytest
+ruff
+pyspark
