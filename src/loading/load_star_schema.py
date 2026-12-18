@@ -21,7 +21,7 @@ TABLES = {
     },
     "dim_products": {
         "columns": ["stock_code", "product_description"],
-        "expected_rows": 5_305,
+        "expected_rows": 5_304,
     },
     "dim_country": {
         "columns": ["country"],

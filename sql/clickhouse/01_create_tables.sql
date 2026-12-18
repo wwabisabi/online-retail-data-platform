@@ -53,7 +53,7 @@ CREATE TABLE IF NOT EXISTS fact_transactions
     invoice_timestamp DateTime64(6, 'UTC'),
     quantity Int32,
     unit_price Decimal(12, 4),
-    line_amount Decimal(22, 4),
+    line_amount Decimal(23, 4),
     source_description Nullable(String),
     record_type LowCardinality(String),
     is_cancelled_invoice UInt8,
