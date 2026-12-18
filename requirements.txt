@@ -12,3 +12,4 @@ pyyaml
 pytest
 ruff
 pyspark==4.3.0
+clickhouse-connect

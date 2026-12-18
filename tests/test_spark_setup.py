@@ -1,42 +1,39 @@
-from pyspark.sql import SparkSession
+
+def test_spark_session(spark):
+    assert spark.version
+    assert spark.sparkContext.master == "local[*]"
 
 
-spark = (
-    SparkSession.builder
-    .appName("OnlineRetailTest")
-    .master("local[*]")
-    .getOrCreate()
-)
+def test_dataframe_creation(spark):
+    data = [
+        (1, "Laptop", 1200.50),
+        (2, "Mouse", 25.99),
+        (3, "Keyboard", 75.00),
+    ]
+    columns = ["id", "product", "price"]
 
-data = [
-    (1, "Laptop", 1200.50),
-    (2, "Mouse", 25.99),
-    (3, "Keyboard", 75.00),
-]
+    df = spark.createDataFrame(data, columns)
 
-columns = ["id", "product", "price"]
+    assert df.count() == 3
+    assert df.columns == columns
 
-df = spark.createDataFrame(data, columns)
 
-# Записываем DataFrame в Parquet
-output_path = "data/interim/spark_test"
+def test_parquet_write_and_read(spark, tmp_path):
+    data = [
+        (1, "Laptop", 1200.50),
+        (2, "Mouse", 25.99),
+        (3, "Keyboard", 75.00),
+    ]
+    columns = ["id", "product", "price"]
 
-df.write.mode("overwrite").parquet(output_path)
+    df = spark.createDataFrame(data, columns)
+    output_path = str(tmp_path / "spark_test")
 
-print("DataFrame сохранён в Parquet")
+    df.write.mode("overwrite").parquet(output_path)
+    result = spark.read.parquet(output_path)
 
-# Читаем Parquet обратно
-df_parquet = spark.read.parquet(output_path)
-
-print("Прочитанный DataFrame:")
-df_parquet.show()
-
-print("Схема Parquet:")
-df_parquet.printSchema()
-
-# Проверяем количество строк
-assert df_parquet.count() == 3
-
-print("Проверка пройдена: количество строк совпадает")
-
-spark.stop()
+    assert result.count() == 3
+    assert result.columns == columns
+    assert {
+        row["product"] for row in result.collect()
+    } == {"Laptop", "Mouse", "Keyboard"}
