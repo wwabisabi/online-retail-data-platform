@@ -1,4 +1,4 @@
-pandas
+pandas==2.2.3
 numpy
 openpyxl
 polars
@@ -11,4 +11,4 @@ python-dotenv
 pyyaml
 pytest
 ruff
-pyspark
+pyspark==4.3.0
