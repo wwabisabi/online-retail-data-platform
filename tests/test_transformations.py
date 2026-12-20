@@ -125,3 +125,53 @@ def test_add_time_features(spark):
     assert rows[0]["is_weekend"] is True
     assert rows[1]["is_weekend"] is True
     assert rows[2]["is_weekend"] is False
+
+def test_classification_edge_cases(spark):
+    schema = StructType([
+        StructField("Invoice", StringType(), True),
+        StructField("Quantity", IntegerType(), True),
+        StructField("Price", DecimalType(12, 4), True),
+        StructField("Customer ID", LongType(), True),
+        StructField("Description", StringType(), True),
+    ])
+
+    data = [
+        # Отмена имеет приоритет над остальными условиями.
+        ("C100", -1, Decimal("-5.0000"), 100, "Product A"),
+
+        # Отрицательная цена имеет приоритет над корректировкой.
+        ("101", -1, Decimal("-2.0000"), 100, "Product B"),
+
+        # Отрицательное количество и положительная цена.
+        ("102", -1, Decimal("5.0000"), 100, "Product C"),
+
+        # Нулевое количество.
+        ("103", 0, Decimal("5.0000"), 100, "Product D"),
+
+        # NULL в цене.
+        ("104", 1, None, 100, "Product E"),
+
+        # NULL в идентификаторе счёта.
+        (None, 1, Decimal("5.0000"), 100, "Product F"),
+    ]
+
+    df = spark.createDataFrame(data, schema)
+    result = classify_records(df)
+
+    rows = {
+        row["Description"]: row
+        for row in result.collect()
+    }
+
+    assert rows["Product A"]["record_type"] == "cancelled_invoice"
+    assert rows["Product B"]["record_type"] == "negative_price_record"
+    assert rows["Product C"]["record_type"] == "other_nonstandard_record"
+    assert rows["Product D"]["record_type"] == "other_nonstandard_record"
+    assert rows["Product E"]["record_type"] == "other_nonstandard_record"
+    assert rows["Product F"]["record_type"] == "standard_sale"
+
+    assert rows["Product A"]["is_cancelled_invoice"] is True
+    assert rows["Product B"]["is_negative_price"] is True
+    assert rows["Product C"]["is_negative_quantity"] is True
+    assert rows["Product E"]["is_zero_price"] is False
+    assert rows["Product F"]["is_cancelled_invoice"] is False
