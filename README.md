@@ -1,144 +1,103 @@
 # Online Retail Data Platform
 
-End-to-end Data Engineering project на основе датасета UCI Online Retail II.
+**End-to-end Data Engineering проект** на основе датасета UCI Online Retail II.
 
-## О проекте
+Проект представляет собой воспроизводимый ETL pipeline для обработки транзакционных данных интернет-магазина, построения аналитического хранилища и подготовки данных для аналитики.
 
-Цель проекта — разработать платформу обработки и аналитики транзакционных данных интернет-магазина.
+## Архитектура
 
-Проект охватывает полный цикл работы с данными:
+    UCI Online Retail II (Excel)
+                |
+                v
+         Python Extraction
+                |
+                v
+           PySpark ETL
+                |
+                v
+           Parquet Storage
+                |
+                v
+         ClickHouse DWH
+           (Star Schema)
+                |
+                v
+        Analytical Marts
 
-- исследование и подготовка исходных данных;
-- ETL с использованием PySpark;
-- построение аналитического хранилища данных (DWH);
-- создание аналитических витрин в ClickHouse;
-- оркестрация процессов с помощью Apache Airflow;
-- контроль качества данных и тестирование.
+**Apache Airflow** оркестрирует выполнение pipeline, Docker обеспечивает контейнеризированную инфраструктуру.
 
 ## Технологический стек
 
-- Python
-- PySpark / Apache Spark
-- PostgreSQL
-- ClickHouse
-- Apache Airflow
-- Docker / Docker Compose
-- Parquet
-- Pandas / Polars
-- Pytest
-- Git / GitHub
+- **Языки:** Python, SQL
+- **Обработка данных:** PySpark, Pandas, PyArrow
+- **Хранилище:** Parquet
+- **DWH:** ClickHouse
+- **Оркестрация:** Apache Airflow
+- **Инфраструктура:** Docker, Docker Compose
+- **Тестирование:** Pytest
 
-## Источник данных
+## Ключевые результаты
 
-**Online Retail II**
+| Метрика | Значение |
+|---|---:|
+| Обработано строк транзакций | 1,044,848 |
+| Клиентов | 5,942 |
+| Товаров | 5,304 |
+| Стран | 43 |
+| Таблиц измерений | 4 |
+| Таблиц фактов | 1 |
+| Аналитических представлений | 9 |
+| Автоматических тестов | 43 passed |
 
-UCI Machine Learning Repository:
+## Что реализовано
 
-https://archive.ics.uci.edu/dataset/502/online+retail+ii
-
-Исходный датасет содержит транзакции интернет-магазина за период с декабря 2009 года по декабрь 2011 года.
-
-Формат исходного файла: Excel (`online_retail_II.xlsx`).
-
-Лицензия: CC BY 4.0.
-
-## Архитектура проекта
-
-Планируемый поток обработки данных:
-
-Excel → Python → PySpark ETL → Parquet → ClickHouse DWH → Аналитические витрины
-
-PostgreSQL используется как вспомогательная реляционная база данных.
-
-Apache Airflow будет отвечать за оркестрацию ETL-процессов.
+- Извлечение и обработка исходных данных из Excel.
+- Дедупликация, очистка данных и классификация транзакций.
+- Feature engineering с помощью PySpark.
+- Хранилище данных по схеме «звезда» (Star Schema) в ClickHouse.
+- Промежуточное хранение в формате Parquet.
+- Девять аналитических витрин данных.
+- DAG в Airflow для оркестрации pipeline.
+- Проверки качества данных и автоматические тесты.
 
 ## Структура проекта
 
-```text
-online-retail-data-platform/
-│
-├── data/
-│   ├── raw/          # Исходные данные
-│   ├── interim/      # Промежуточные данные
-│   └── processed/    # Обработанные данные
-│
-├── notebooks/        # Исследование и анализ данных
-├── reports/          # Отчёты и результаты анализа
-├── src/              # Исходный код ETL
-├── tests/            # Тесты
-├── configs/          # Конфигурационные файлы
-├── docker/           # Дополнительные Docker-файлы
-├── logs/             # Логи
-│
-├── docker-compose.yml
-├── requirements.txt
-├── .env.example
-├── .gitignore
-└── README.md
-```
-
-
-## Локальный запуск
-
-### 1. Клонирование репозитория
-
-```bash
-git clone https://github.com/wwabisabi/online-retail-data-platform.git
-cd online-retail-data-platform
-```
-
-### 2. Настройка Python-окружения
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-```
-
-### 3. Настройка переменных окружения
-
-```bash
-cp .env.example .env
-```
-
-Заполнить `.env` собственными паролями.
-
-### 4. Запуск баз данных
-
-```bash
-docker compose up -d
-```
-
-### 5. Проверка контейнеров
-
-```bash
-docker compose ps
-```
-
-### Порты сервисов
-
-| Сервис | Адрес |
-|---|---|
-| PostgreSQL | `localhost:5434` |
-| ClickHouse HTTP | `localhost:8123` |
-| ClickHouse Native | `localhost:9005` |
-
-## Текущий статус проекта
-
-- [x] Исследование исходного датасета
-- [x] Аудит качества данных
-- [x] Подготовка структуры проекта
-- [x] Настройка Python-окружения
-- [x] Настройка Git и GitHub
-- [x] Настройка Docker Compose
-- [x] Запуск и проверка PostgreSQL
-- [x] Запуск и проверка ClickHouse
-- [ ] Разработка PySpark ETL
-- [ ] Построение DWH
-- [ ] Создание аналитических витрин
-- [ ] Настройка Apache Airflow
-- [ ] Тестирование качества данных
+    ├── airflow/       # Оркестрация pipeline
+    ├── data/          # Сырые, промежуточные и обработанные данные
+    ├── notebooks/     # Разведочный анализ данных (EDA)
+    ├── reports/       # Техническая документация и отчёты
+    ├── scripts/       # Скрипты аудита
+    ├── sql/           # Схема DWH и аналитические витрины
+    ├── src/           # Модули ETL и контроля качества данных
+    └── tests/         # Автоматические тесты
 
 ## Документация
 
-- `reports/data_profiling.md` — результаты исследования и аудита исходных данных.
+Подробная документация находится в [`reports/`](reports/):
+
+- [Data Profiling](reports/data_profiling.md) — исследование исходных данных.
+- [Data Marts Specification](reports/data_marts_specification.md) — описание аналитических витрин.
+- [Architecture](reports/architecture.md) — архитектура платформы.
+- [Data Model](reports/data_model.md) — структура Star Schema.
+- [ETL Pipeline](reports/etl_pipeline.md) — этапы и правила обработки данных.
+- [Data Quality Report](reports/data_quality_report.md) — проверки качества и результаты тестирования.
+
+## Запуск проекта
+
+Требования: Python 3.12, Docker и Docker Compose.
+
+    git clone https://github.com/wwabisabi/online-retail-data-platform.git
+    cd online-retail-data-platform
+
+    cp .env.example .env
+    # Настроить переменные окружения
+
+    docker compose up -d --build
+
+После запуска инфраструктуры pipeline выполняется вручную через Airflow UI: `http://localhost:8080`.
+
+## Источник данных
+
+[UCI Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii) — транзакционные данные интернет-магазина за 2009–2011 годы.
+
+Лицензия: CC BY 4.0.
